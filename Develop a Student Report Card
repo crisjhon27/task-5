@@ -1,0 +1,88 @@
+using System;
+
+namespace StudentReportCard
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Enter Total Students: ");
+            int totalStudents;
+            while (!int.TryParse(Console.ReadLine(), out totalStudents) || totalStudents <= 0)
+            {
+                Console.Write("Invalid input. Enter a positive integer: ");
+            }
+
+            string[] studentNames = new string[totalStudents];
+            int[,] marks = new int[totalStudents, 3]; // 3 subjects: English, Math, Computer
+            int[] totalMarks = new int[totalStudents];
+
+            // Input loop for each student
+            for (int i = 0; i < totalStudents; i++)
+            {
+                Console.Write($"\nEnter Student Name: ");
+                studentNames[i] = Console.ReadLine();
+
+                marks[i, 0] = GetMarks("English");
+                marks[i, 1] = GetMarks("Math");
+                marks[i, 2] = GetMarks("Computer");
+
+                // Calculate total marks
+                totalMarks[i] = marks[i, 0] + marks[i, 1] + marks[i, 2];
+                Console.WriteLine("*********************************************");
+            }
+
+            // Sort students by total marks in descending order
+            for (int i = 0; i < totalStudents - 1; i++)
+            {
+                for (int j = i + 1; j < totalStudents; j++)
+                {
+                    if (totalMarks[i] < totalMarks[j])
+                    {
+                        // Swap totals
+                        int tempTotal = totalMarks[i];
+                        totalMarks[i] = totalMarks[j];
+                        totalMarks[j] = tempTotal;
+
+                        // Swap names
+                        string tempName = studentNames[i];
+                        studentNames[i] = studentNames[j];
+                        studentNames[j] = tempName;
+
+                        // Swap marks row
+                        for (int k = 0; k < 3; k++)
+                        {
+                            int tempMark = marks[i, k];
+                            marks[i, k] = marks[j, k];
+                            marks[j, k] = tempMark;
+                        }
+                    }
+                }
+            }
+
+            // Display Report Card
+            Console.WriteLine("\n****************Report Card*******************");
+            for (int i = 0; i < totalStudents; i++)
+            {
+                Console.WriteLine("*********************************************");
+                Console.WriteLine($"Student Name: {studentNames[i]}, Position: {i + 1}, Total: {totalMarks[i]}/300");
+            }
+            Console.WriteLine("*********************************************");
+
+            Console.WriteLine("\nPress any key to exit...");
+            Console.ReadKey();
+        }
+
+        // Method to safely get marks for a subject
+        static int GetMarks(string subject)
+        {
+            int mark;
+            Console.Write($"Enter {subject} Marks (Out Of 100): ");
+            while (!int.TryParse(Console.ReadLine(), out mark) || mark < 0 || mark > 100)
+            {
+                Console.Write($"Invalid input. Enter {subject} Marks (0-100): ");
+            }
+            return mark;
+        }
+    }
+}
